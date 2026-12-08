@@ -72,6 +72,7 @@ class Note(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     reply_to = db.Column(db.Integer, db.ForeignKey("note.id"))
     renote_from_id = db.Column(db.Integer, db.ForeignKey("note.id"))
+    reactions = db.relationship("Reaction", back_populates="note", cascade="all, delete-orphan")
 
 class BlockedIP(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -83,7 +84,7 @@ class Reaction(db.Model):
     emoji_id = db.Column(db.Integer, db.ForeignKey("emoji.id"), nullable=False)
     emoji = db.relationship("Emoji", foreign_keys=[emoji_id])
     count = db.Column(db.Integer, default=1)
-    note = db.relationship("Note", backref="reactions", lazy=True)
+    note = db.relationship("Note", back_populates="reactions")
 
 class Emoji(db.Model):
     id = db.Column(db.Integer, primary_key=True)
