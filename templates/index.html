@@ -16,7 +16,7 @@
     <form action="/" method="post" class="post-form">
         <label>投稿</label>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="text" name="note" required>
+        <input type="text" name="note" maxlength="200" required>
         <input type="hidden" name="reply_to" id="reply_to_input" value="">
         <div id="reply_info"></div>
         <button type="button" id="cancel_reply" style="display:none;">返信をキャンセル</button>

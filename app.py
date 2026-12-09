@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify, abort
+from flask import Flask, render_template, request, redirect, url_for, jsonify, abort, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -11,7 +11,7 @@ import pytz
 from functools import wraps
 from flask_wtf import CSRFProtect
 from flask_wtf.csrf import generate_csrf
-from flask import flash
+from flask import flash 
 
 load_dotenv()
 
@@ -140,6 +140,10 @@ def index():
         if not note_text:
             abort(400)
 
+        if 200 < len(note_text):
+            flash("200文字以内で入力してください。")
+            return redirect(url_for("index"))
+
         reply_to = None
         reply_to_raw = request.form.get("reply_to")
         if reply_to_raw:
@@ -185,8 +189,16 @@ def index():
 @app.route("/register", methods=["GET","POST"])
 def register():
     if request.method == "POST":
-        username = request.form["username"]
+        username = request.form["username"].strip()
         password = request.form["password"]
+
+        if 10 < len(username):
+            flash("ユーザー名を10文字以内で入力してください。")
+            return redirect("/register")
+
+        if not username or not password:
+            flash("ユーザー名またはパスワードが空です。")
+            return redirect("/register")
 
         if User.query.filter_by(username=username).first():
             flash("このユーザー名は既に使われています。")
@@ -206,9 +218,9 @@ def register():
 @app.route("/check")
 def check():
     if current_user.is_authenticated:
-        return f"ログイン中：{current_user.username}"
+        return Response(f"ログイン中：{current_user.username}", mimetype="text/plain")
     else:
-        return "ログインしていません"
+        return Response("ログインしていません", mimetype="text/plain")
 
 @app.route("/renote/<int:id>", methods=["POST"])
 def renote(id):
@@ -360,4 +372,4 @@ def logout():
 
 if __name__ == "__main__":
     debug_mode = os.environ.get("FLASK_DEBUG") == "1"
-    app.run(debug=True)
+    app.run(debug=debug_mode)
